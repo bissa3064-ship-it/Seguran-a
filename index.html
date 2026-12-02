@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segurança Digital Dsk GB</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: sans-serif;
+    }
+
+    body {
+      background: #0a0a0a;
+      color: white;
+      margin: 0;
+    }
+
+    header {
+      background: #ff7900;
+      color: black;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .live {
+      background: #00ff88;
+      color: black;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #333;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #222;
+      color: white;
+    }
+
+    button {
+      background: #ff7900;
+      color: black;
+      font-weight: bold;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 10px 15px;
+      margin-right: 8px;
+    }
+
+    .btn-small.gray {
+      background: #444;
+      color: white;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: #1a1a1a;
+      flex: 1;
+      min-width: 120px;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat b {
+      font-size: 28px;
+      display: block;
+    }
+
+    .site-card {
+      background: #1a1a1a;
+      padding: 15px;
+      border-radius: 10px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 5px solid #00ff88;
+    }
+
+    .site-card.offline {
+      border-left-color: #ff4444;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .badge.on {
+      background: #00ff88;
+      color: black;
+    }
+
+    .badge.off {
+      background: #ff4444;
+      color: white;
+    }
+
+    .btn-del {
+      background: #ff4444;
+      color: white;
+      width: auto;
+      padding: 8px 12px;
+    }
+
+    #alertasBox {
+      background: #000;
+      padding: 15px;
+      border-radius: 10px;
+      min-height: 80px;
+    }
+
+    .alerta {
+      background: #ff4444;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 5px 0;
+    }
+
+    .alerta-ok {
+      background: #222;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 5px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">🛡️SEGURANÇA DIGITAL <span
+        style="background:black;color:#ff7900;padding:3px 8px;border-radius:5px;font-size:12px;">for ORANGE</span></div>
+    <div class="live">● AO VIVO</div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>➕ Adicionar Site</h2>
+      <input type="text" id="nomeSite" placeholder="Nome do site">
+      <input type="text" id="urlSite" placeholder="URL: Ex: https://www.guiné-bissau.com">
+      <button onclick="adicionarSite()">+ Monitorar Site</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">Sites<br><b id="totalSites">0</b></div>
+      <div class="stat">Online<br><b id="totalOnline" style="color:#00ff88">0</b></div>
+      <div class="stat">Offline<br><b id="totalOffline" style="color:#ff4444">0</b></div>
+      <div class="stat">Alertas<br><b id="totalAlertas" style="color:#ff7900">0</b></div>
+    </div>
+
+    <h2>🌐 Sites Monitorados</h2>
+    <div id="listaSites">A carregar...</div>
+
+    <h2>🚨 Alertas - 3 Erros = Bloqueio</h2>
+    <div id="alertasBox">Sem alertas ainda...</div>
+    <br>
+    <button class="btn-small" onclick="simularAtaque()">⚠️ Simular Ataque </button>
+    <button class="btn-small gray" onclick="limparTudo()">Limpar Tudo</button>
+  </div>
+
+  <script>
+    let sites = JSON.parse(localStorage.getItem('bissau_shield_sites') || '[]');
+    let alertas = JSON.parse(localStorage.getItem('bissau_shield_alertas') || '[]');
+
+    if (sites.length === 0) {
+      sites = [
+        { nome: "Site Orange Bissau", url: "https://www.orange-bissau.com", status: "online", tempo: "120ms", falhas: 0 },
+        { nome: "Orange Money", url: "https://www.orangemoney.com", status: "online", tempo: "98ms", falhas: 0 }
+      ];
+      salvar();
+    }
+
+    function salvar() {
+      localStorage.setItem('bissau_shield_sites', JSON.stringify(sites));
+      localStorage.setItem('bissau_shield_alertas', JSON.stringify(alertas));
+      render();
+    }
+
+    function adicionarSite() {
+      let nome = document.getElementById('nomeSite').value.trim();
+      let url = document.getElementById('urlSite').value.trim();
+      if (!nome || !url) { alert("Preenche nome e URL!"); return; }
+      if (!url.startsWith('http')) url = 'https://' + url;
+      sites.push({ nome: nome, url: url, status: "online", tempo: "---", falhas: 0 });
+      document.getElementById('nomeSite').value = "";
+      document.getElementById('urlSite').value = "";
+      alertas.unshift("✅ " + new Date().toLocaleString() + " - Site adicionado: " + nome);
+      salvar();
+    }
+
+    function removerSite(i) {
+      sites.splice(i, 1);
+      salvar();
+    }
+
+    function render() {
+      let lista = document.getElementById('listaSites');
+      let totalOnline = sites.filter(function (s) { return s.status === 'online'; }).length;
+      document.getElementById('totalSites').innerText = sites.length;
+      document.getElementById('totalOnline').innerText = totalOnline;
+      document.getElementById('totalOffline').innerText = sites.length - totalOnline;
+      document.getElementById('totalAlertas').innerText = alertas.filter(function (a) { return a.includes('ALERTA'); }).length;
+
+      if (sites.length === 0) {
+        lista.innerHTML = "Nenhum site ainda.";
+      } else {
+        let html = "";
+        for (let i = 0; i < sites.length; i++) {
+          let s = sites[i];
+          let classe = s.status === 'offline' ? 'site-card offline' : 'site-card';
+          let badge = s.status === 'online' ? '<span class="badge on">● ONLINE</span>' : '<span class="badge off">● OFFLINE</span>';
+          html += '<div class="' + classe + '"><div><h3 style="margin:0">' + s.nome + '</h3><p style="color:#aaa;margin:3px 0;font-size:13px">' + s.url + ' • ' + s.tempo + ' • Falhas: ' + s.falhas + '/3</p></div><div>' + badge + ' <button class="btn-del" onclick="removerSite(' + i + ')">X</button></div></div>';
+        }
+        lista.innerHTML = html;
+      }
+
+      if (alertas.length === 0) {
+        document.getElementById('alertasBox').innerHTML = "Sem alertas ainda...";
+      } else {
+        let h = "";
+        for (let a of alertas) {
+          if (a.includes('ALERTA CRÍTICO')) h += '<div class="alerta">' + a + '</div>';
+          else h += '<div class="alerta-ok">' + a + '</div>';
+        }
+        document.getElementById('alertasBox').innerHTML = h;
+      }
+    }
+
+    function simularAtaque() {
+      if (sites.length === 0) { alert("Adiciona um site primeiro!"); return; }
+      let site = sites[0];
+      site.falhas = 3;
+      site.status = "offline";
+      alertas.unshift("🚨 " + new Date().toLocaleString() + " - ALERTA CRÍTICO! 3 ERROS DE LOGIN em " + site.nome + " - IP BLOQUEADO 15 MIN!");
+      alertas.unshift("⚠️ " + new Date().toLocaleString() + " - Tentativa de invasão em " + site.nome);
+      salvar();
+      alert("ATAQUE SIMULADO! Vê o alerta vermelho.");
+    }
+
+    function limparTudo() {
+      sites = []; alertas = [];
+      salvar();
+    }
+
+    render();
+  </script>
+</body>
+
+</html>
